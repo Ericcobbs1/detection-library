@@ -1,0 +1,9 @@
+[project]
+name = "detection-library"
+version = "0.6.0"
+description = "Portable security detections for Splunk, Cortex XSIAM and Microsoft Sentinel"
+requires-python = ">=3.11"
+dependencies = ["PyYAML>=6.0.2,<7", "jsonschema>=4.23,<5"]
+
+[tool.uv]
+package = false

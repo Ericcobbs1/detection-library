@@ -1,0 +1,21 @@
+{
+  "securitylake.amazonaws.com": {
+    "UpdateSubscriber": {"target_id": "subscriberId"},
+    "UpdateSubscriberNotification": {"target_id": "subscriberId"},
+    "DeleteDataLakeOrganizationConfiguration": "auto_enable_sources",
+    "DeleteAwsLogSource": "removed_sources"
+  },
+  "backup.amazonaws.com": {
+    "DeleteBackupVaultLockConfiguration": {"target_id": "backupVaultName"},
+    "UpdateRecoveryPointLifecycle": {"target_id": "backupVaultName"},
+    "DeleteRestoreTestingSelection": {"policy_id": "restoreTestingPlanName", "target_id": "restoreTestingSelectionName"},
+    "DeleteBackupVaultNotifications": {"target_id": "backupVaultName"},
+    "CancelLegalHold": {"target_id": "legalHoldId"}
+  },
+  "route53resolver.amazonaws.com": {
+    "DisassociateResolverQueryLogConfig": {"policy_id": "resolverQueryLogConfigId", "target_id": "resourceId"}
+  },
+  "guardduty.amazonaws.com": {
+    "DeleteMalwareProtectionPlan": {"target_id": "malwareProtectionPlanId"}
+  }
+}

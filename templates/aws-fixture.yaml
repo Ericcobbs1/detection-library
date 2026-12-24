@@ -1,0 +1,4 @@
+EXAMPLE-001:
+  hits: 3
+  event: {feed: example_feed, operation: ExampleOperation, outcome: success, tenant_id: org-a, actor_id: user-a, region_id: region-a, target_id: target-a}
+  noise: {outcome: failure}

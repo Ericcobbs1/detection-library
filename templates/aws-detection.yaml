@@ -1,0 +1,38 @@
+# Run tools/new_rule.py to assign a permanent ID, UUID, author and dates.
+# Replace example values and review the companion fixture before publishing.
+id: EXAMPLE-001
+uuid: 00000000-0000-4000-8000-000000000001
+schema_version: "1.0.0"
+title: Multiple AWS resources changed by one principal
+category: AWS security
+techniques: []
+unmapped_reason: Replace this rationale with the observable limitations of the selected action.
+version: 1
+author: Example Author
+created: "2026-12-23"
+modified: "2026-12-23"
+license: MIT
+status: experimental
+severity: medium
+source: Example AWS audit
+description: A single principal changed three distinct resources within the same region.
+run_every_minutes: 15
+# Select a supported service and action in profiles/aws-ocsf.json.
+# For ordered pairs use AWS-003 as a reference.
+logic:
+  window_minutes: 30
+  where:
+    feed: example_feed
+    operation: ExampleOperation
+    outcome: success
+  group_by: [tenant_id, actor_id, region_id]
+  distinct_by: target_id
+  threshold: 3
+triage:
+  - Compare the principal and resource list with the approved change.
+  - Verify the resulting state of each resource with its owner.
+false_positives:
+  - A coordinated migration could change several resources in the same region.
+tuning: Review regional change rates and scope exceptions to the approved resources and time.
+reference: https://example.org/replace-with-aws-documentation
+# Stop here. The build generates MITRE, schedules, alert details and searches.

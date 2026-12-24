@@ -1,0 +1,504 @@
+# Each event is one synthetic positive. Repeat with distinct IDs up to hits.
+# Replace the listed fields with noise to model a non-match.
+AI-001:
+  hits: 3
+  event: {feed: prompt_shields, operation: screen_prompt, verdict: flagged, tenant_id: org-a, actor_id: user-a, app_id: chat-a, request_id: req-a}
+  noise: {verdict: clear}
+AI-002:
+  hits: 1
+  event: {feed: prompt_shields, operation: screen_document, verdict: flagged, outcome: forwarded, tenant_id: org-a, app_id: chat-a, target_id: doc-a, request_id: req-a}
+  noise: {outcome: blocked}
+AI-003:
+  hits: 3
+  event: {feed: ai_gateway, operation: inspect_input, verdict: sensitive, outcome: blocked, tenant_id: org-a, actor_id: user-a, app_id: chat-a, policy_id: policy-a, request_id: req-a}
+  noise: {outcome: allowed}
+AI-004:
+  hits: 1
+  event: {feed: agent_runtime, operation: tool_call, verdict: denied, outcome: executed, tenant_id: org-a, actor_id: agent-a, app_id: assistant-a, target_id: tool-a, request_id: call-a}
+  noise: {verdict: approved}
+AI-005:
+  hits: 3
+  event: {feed: openai_audit, operation: api_key.created, tenant_id: org-a, actor_id: user-a, target_id: key-id-a}
+  noise: {operation: api_key.deleted}
+AI-006:
+  hits: 1
+  event: {feed: openai_audit, operation: scim.disabled, tenant_id: org-a, event_uid: audit-a}
+  noise: {operation: scim.enabled}
+AI-007:
+  hits: 1
+  event: {feed: bedrock_cloudtrail, operation: DeleteGuardrail, outcome: accepted, tenant_id: org-a, region_id: region-a, target_id: guardrail-a, event_uid: event-a}
+  noise: {outcome: failed}
+AI-008:
+  hits: 1
+  event: {feed: bedrock_cloudtrail, operation: DeleteModelInvocationLoggingConfiguration, outcome: accepted, tenant_id: org-a, region_id: region-a, event_uid: event-a}
+  noise: {outcome: failed}
+AI-009:
+  hits: 1
+  event: {feed: ai_casb, operation: file_upload, verdict: unapproved, outcome: completed, tenant_id: org-a, actor_id: user-a, app_id: assistant-a, event_uid: event-a}
+  noise: {verdict: approved}
+AI-010:
+  hits: 2
+  event: {feed: agent_approvals, operation: consume_single_use, outcome: executed, tenant_id: org-a, target_id: approval-a, request_id: call-a}
+  noise: {outcome: rejected}
+AI-011:
+  hits: 2
+  event: {feed: copilot_activity, operation: resource_access, verdict: xpia_flagged, tenant_id: org-a, target_id: file-a, actor_id: user-a}
+  noise: {verdict: clear}
+AI-012:
+  hits: 1
+  event: {feed: anthropic_audit, operation: claude_artifact_sharing_updated, outcome: anyone_with_link, tenant_id: org-a, actor_id: user-a, target_id: artifact-a, event_uid: event-a}
+  noise: {outcome: restricted}
+AI-013:
+  hits: 3
+  event: {feed: bedrock_cloudtrail, operation: InvokeModel, outcome: access_denied, tenant_id: org-a, region_id: region-a, actor_id: role-a, target_id: model-a}
+  noise: {outcome: throttled}
+AI-014:
+  hits: 1
+  event: {feed: anthropic_audit, operation: mcp_server_created, verdict: unapproved, outcome: success, tenant_id: org-a, target_id: server-a, event_uid: event-a}
+  noise: {verdict: unknown}
+AI-015:
+  hits: 1
+  event: {feed: anthropic_audit, operation: claude_user_role_updated, previous_state: nonprivileged, outcome: privileged, tenant_id: org-a, target_id: member-a, event_uid: event-a}
+  noise: {previous_state: privileged}
+AI-016:
+  hits: 1
+  event: {feed: bedrock_cloudtrail, operation: UpdateGuardrail, previous_state: blocking, outcome: nonblocking, tenant_id: org-a, region_id: region-a, target_id: guardrail-a, policy_id: filter-a, event_uid: event-a}
+  noise: {previous_state: unknown}
+AI-017:
+  hits: 1
+  event: {feed: agent_endpoint, operation: skill_install, verdict: unapproved, outcome: installed, tenant_id: org-a, device_id: device-a, target_id: skill-a, event_uid: event-a}
+  noise: {outcome: attempted}
+AI-018:
+  hits: 1
+  start: {feed: entra_signin, operation: sign_in, verdict: elevated_risk, outcome: success, tenant_id: org-a, actor_id: user-a, session_id: session-a, age: 3600}
+  event: {feed: copilot_activity, operation: CopilotInteraction, tenant_id: org-a, actor_id: user-a, session_id: session-a, age: 60}
+  noise: {session_id: session-b}
+AI-019:
+  hits: 20
+  event: {feed: copilot_activity, operation: resource_access, verdict: sensitivity_labelled, outcome: success, tenant_id: org-a, actor_id: user-a, target_id: file-a}
+  history: {days: 7, files_per_day: 4}
+  noise: {outcome: failed}
+AI-020:
+  hits: 3
+  event:
+    feed: ai_casb
+    operation: session
+    verdict: unapproved
+    outcome: authenticated
+    tenant_id: org-a
+    actor_id: actor-a
+    app_id: app-a
+  noise:
+    verdict: approved
+AI-021:
+  hits: 1
+  event:
+    feed: ai_gateway
+    operation: workspace_signin
+    verdict: personal
+    outcome: success
+    tenant_id: org-a
+    actor_id: actor-a
+    app_id: app-a
+    event_uid: event-a
+  noise:
+    verdict: enterprise
+AI-022:
+  hits: 1
+  event:
+    feed: ai_endpoint
+    operation: inference_runtime
+    verdict: unapproved
+    outcome: started
+    tenant_id: org-a
+    device_id: device-a
+    actor_id: actor-a
+    target_id: target-a
+  noise:
+    verdict: approved
+AI-023:
+  hits: 1
+  event:
+    feed: ai_identity
+    operation: oauth_consent
+    verdict: unapproved
+    outcome: granted
+    tenant_id: org-a
+    actor_id: actor-a
+    app_id: app-a
+    event_uid: event-a
+  noise:
+    outcome: denied
+AI-024:
+  hits: 3
+  event:
+    feed: ai_browser
+    operation: extension
+    verdict: unapproved
+    outcome: enabled
+    tenant_id: org-a
+    target_id: target-a
+    device_id: device-a
+  noise:
+    outcome: disabled
+AI-025:
+  hits: 5
+  event:
+    feed: mcp_gateway
+    operation: tool_call
+    outcome: denied
+    tenant_id: org-a
+    actor_id: actor-a
+    app_id: app-a
+    target_id: target-a
+  noise:
+    outcome: failed
+AI-026:
+  hits: 1
+  event:
+    feed: agent_runtime
+    operation: tool_call
+    verdict: expired
+    outcome: executed
+    tenant_id: org-a
+    app_id: app-a
+    actor_id: actor-a
+    target_id: target-a
+    request_id: request-a
+  noise:
+    verdict: renewed
+AI-027:
+  hits: 1
+  event:
+    feed: agent_runtime
+    operation: tool_call
+    verdict: target_mismatch
+    outcome: executed
+    tenant_id: org-a
+    app_id: app-a
+    actor_id: actor-a
+    target_id: target-a
+    request_id: request-a
+  noise:
+    verdict: matched
+AI-028:
+  hits: 10
+  event:
+    feed: mcp_gateway
+    operation: tool_call
+    outcome: executed
+    tenant_id: org-a
+    actor_id: actor-a
+    session_id: session-a
+    target_id: target-a
+  noise:
+    outcome: requested
+AI-029:
+  hits: 3
+  event:
+    feed: agent_runtime
+    operation: delegate
+    verdict: unapproved
+    outcome: accepted
+    tenant_id: org-a
+    actor_id: actor-a
+    app_id: app-a
+    target_id: target-a
+  noise:
+    outcome: rejected
+AI-030:
+  hits: 1
+  event:
+    feed: agent_runtime
+    operation: audit_config
+    outcome: disabled
+    tenant_id: org-a
+    app_id: app-a
+    event_uid: event-a
+  noise:
+    outcome: enabled
+AI-031:
+  hits: 1
+  event:
+    feed: ai_gateway
+    operation: external_input
+    verdict: sensitive
+    outcome: delivered
+    tenant_id: org-a
+    actor_id: actor-a
+    app_id: app-a
+    policy_id: policy-a
+    request_id: request-a
+  noise:
+    outcome: blocked
+AI-032:
+  hits: 1
+  event:
+    feed: agent_runtime
+    operation: external_transfer
+    verdict: restricted
+    outcome: completed
+    tenant_id: org-a
+    app_id: app-a
+    actor_id: actor-a
+    target_id: target-a
+    request_id: request-a
+  noise:
+    outcome: blocked
+AI-033:
+  hits: 1
+  event:
+    feed: ai_gateway
+    operation: response
+    verdict: secret_detected
+    outcome: delivered
+    tenant_id: org-a
+    actor_id: actor-a
+    app_id: app-a
+    request_id: request-a
+  noise:
+    outcome: redacted
+AI-034:
+  hits: 1
+  event:
+    feed: ai_retrieval
+    operation: document_read
+    verdict: cross_tenant_denied
+    outcome: returned
+    tenant_id: org-a
+    actor_id: actor-a
+    app_id: app-a
+    target_id: target-a
+  noise:
+    outcome: blocked
+AI-035:
+  hits: 5
+  event:
+    feed: ai_workspace
+    operation: transcript_export
+    verdict: sensitive
+    outcome: downloaded
+    tenant_id: org-a
+    actor_id: actor-a
+    app_id: app-a
+    target_id: target-a
+  noise:
+    outcome: requested
+AI-036:
+  hits: 10
+  event:
+    feed: ai_meter
+    operation: inference
+    verdict: high_tokens
+    outcome: completed
+    tenant_id: org-a
+    actor_id: actor-a
+    app_id: app-a
+    request_id: request-a
+  noise:
+    outcome: within_budget
+AI-037:
+  hits: 20
+  event:
+    feed: ai_meter
+    operation: inference
+    outcome: throttled
+    tenant_id: org-a
+    actor_id: actor-a
+    app_id: app-a
+    target_id: target-a
+    request_id: request-a
+  noise:
+    outcome: timeout
+AI-038:
+  hits: 4
+  event:
+    feed: agent_runtime
+    operation: run
+    outcome: step_limit
+    tenant_id: org-a
+    actor_id: actor-a
+    app_id: app-a
+    request_id: request-a
+  noise:
+    outcome: completed
+AI-039:
+  hits: 3
+  event:
+    feed: ai_meter
+    operation: inference
+    verdict: hard_cap_exceeded
+    outcome: completed
+    tenant_id: org-a
+    app_id: app-a
+    policy_id: policy-a
+    request_id: request-a
+  noise:
+    outcome: blocked
+AI-040:
+  hits: 8
+  event:
+    feed: ai_meter
+    operation: inference
+    outcome: completed
+    tenant_id: org-a
+    actor_id: actor-a
+    app_id: app-a
+    target_id: target-a
+  noise:
+    outcome: failed
+AI-041:
+  hits: 4
+  event:
+    feed: openai_audit
+    operation: service_account.created
+    tenant_id: org-a
+    actor_id: actor-a
+    target_id: target-a
+  noise:
+    operation: service_account.updated
+AI-042:
+  hits: 8
+  event:
+    feed: openai_audit
+    operation: login.failed
+    tenant_id: org-a
+    actor_id: actor-a
+    event_uid: event-a
+  noise:
+    operation: login.succeeded
+AI-043:
+  hits: 3
+  event:
+    feed: openai_audit
+    operation: invite.sent
+    verdict: external
+    tenant_id: org-a
+    actor_id: actor-a
+    target_id: target-a
+  noise:
+    verdict: internal
+AI-044:
+  hits: 1
+  event:
+    feed: anthropic_audit
+    operation: admin_api_key_created
+    outcome: success
+    tenant_id: org-a
+    actor_id: actor-a
+    target_id: target-a
+  noise:
+    outcome: failed
+AI-045:
+  hits: 1
+  event:
+    feed: ai_identity
+    operation: service_access
+    verdict: deprovisioned
+    outcome: success
+    tenant_id: org-a
+    actor_id: actor-a
+    app_id: app-a
+    event_uid: event-a
+  noise:
+    outcome: denied
+AI-046:
+  hits: 1
+  event:
+    feed: ai_registry
+    operation: model_load
+    verdict: digest_mismatch
+    outcome: loaded
+    tenant_id: org-a
+    app_id: app-a
+    target_id: target-a
+    event_uid: event-a
+  noise:
+    outcome: blocked
+AI-047:
+  hits: 1
+  event:
+    feed: ai_training
+    operation: dataset_import
+    verdict: provenance_failed
+    outcome: accepted
+    tenant_id: org-a
+    app_id: app-a
+    target_id: target-a
+    request_id: request-a
+  noise:
+    outcome: rejected
+AI-048:
+  hits: 1
+  event:
+    feed: mcp_registry
+    operation: tool_definition
+    verdict: changed_since_approval
+    outcome: active
+    tenant_id: org-a
+    app_id: app-a
+    target_id: target-a
+    event_uid: event-a
+  noise:
+    outcome: pending
+AI-049:
+  hits: 1
+  event:
+    feed: agent_endpoint
+    operation: package_activate
+    verdict: revoked
+    outcome: active
+    tenant_id: org-a
+    device_id: device-a
+    target_id: target-a
+    event_uid: event-a
+  noise:
+    outcome: quarantined
+AI-050:
+  hits: 1
+  event:
+    feed: ai_registry
+    operation: alias_change
+    verdict: unapproved
+    outcome: production
+    tenant_id: org-a
+    app_id: app-a
+    target_id: target-a
+    event_uid: event-a
+  noise:
+    outcome: staging
+AWS-001:
+  hits: 1
+  start: {feed: securitylake.amazonaws.com, operation: UpdateSubscriber, outcome: success, tenant_id: org-a, actor_id: actor-a, region_id: region-a, target_id: target-a}
+  event: {feed: securitylake.amazonaws.com, operation: UpdateSubscriberNotification, outcome: success, tenant_id: org-a, actor_id: actor-a, region_id: region-a, target_id: target-a}
+  noise: {outcome: failure}
+AWS-002:
+  hits: 1
+  start: {feed: securitylake.amazonaws.com, operation: DeleteDataLakeOrganizationConfiguration, outcome: success, tenant_id: org-a, actor_id: actor-a, region_id: region-a, target_id: target-a}
+  event: {feed: securitylake.amazonaws.com, operation: DeleteAwsLogSource, outcome: success, tenant_id: org-a, actor_id: actor-a, region_id: region-a, target_id: target-a}
+  noise: {outcome: failure}
+AWS-003:
+  hits: 1
+  start: {feed: backup.amazonaws.com, operation: DeleteBackupVaultLockConfiguration, outcome: success, tenant_id: org-a, actor_id: actor-a, region_id: region-a, target_id: target-a}
+  event: {feed: backup.amazonaws.com, operation: UpdateRecoveryPointLifecycle, outcome: success, tenant_id: org-a, actor_id: actor-a, region_id: region-a, target_id: target-a}
+  noise: {outcome: failure}
+AWS-004:
+  hits: 3
+  event: {feed: backup.amazonaws.com, operation: DeleteRestoreTestingSelection, outcome: success, tenant_id: org-a, actor_id: actor-a, region_id: region-a, policy_id: policy-a, target_id: target-a}
+  noise: {outcome: failure}
+AWS-005:
+  hits: 3
+  event: {feed: backup.amazonaws.com, operation: DeleteBackupVaultNotifications, outcome: success, tenant_id: org-a, actor_id: actor-a, region_id: region-a, target_id: target-a}
+  noise: {outcome: failure}
+AWS-006:
+  hits: 2
+  event: {feed: backup.amazonaws.com, operation: CancelLegalHold, outcome: success, tenant_id: org-a, actor_id: actor-a, region_id: region-a, target_id: target-a}
+  noise: {outcome: failure}
+AWS-007:
+  hits: 3
+  event: {feed: route53resolver.amazonaws.com, operation: DisassociateResolverQueryLogConfig, outcome: success, tenant_id: org-a, actor_id: actor-a, region_id: region-a, policy_id: policy-a, target_id: target-a}
+  noise: {outcome: failure}
+AWS-008:
+  hits: 2
+  event: {feed: guardduty.amazonaws.com, operation: DeleteMalwareProtectionPlan, outcome: success, tenant_id: org-a, actor_id: actor-a, region_id: region-a, target_id: target-a}
+  noise: {outcome: failure}

@@ -1,0 +1,133 @@
+# Field projections applied before the portable distinct-count and baseline logic.
+# Keys in "matches" lock each adapter to the precise behavior it implements.
+aws:
+  sentinel:
+    source: AWSCloudTrail
+    note: Verify CloudTrail completeness and the Bedrock request parameters. Success requires no reported API error.
+    common: |
+      | where EventSource == "bedrock.amazonaws.com"
+      | extend tenant_id = RecipientAccountId, region_id = AWSRegion
+  xsiam:
+    source: amazon_aws_raw
+    note: Requires the Palo Alto CloudTrail raw schema and Cloud Audit Log records. Verify request parameters on failed calls.
+    common: |
+      | filter _log_type = "Cloud Audit Log" and eventSource = "bedrock.amazonaws.com"
+      | alter tenant_id = recipientAccountId, region_id = awsRegion
+  rules:
+    AI-007:
+      matches: {feed: bedrock_cloudtrail, operation: DeleteGuardrail, outcome: accepted}
+      sentinel: |
+        | where EventName == "DeleteGuardrail" and isempty(ErrorCode) and isempty(ErrorMessage)
+        | extend event_uid = AwsEventId, target_id = tostring(parse_json(RequestParameters).guardrailIdentifier)
+      xsiam: |
+        | filter eventName = "DeleteGuardrail" and (errorCode = null or errorCode = "") and (errorMessage = null or errorMessage = "")
+        | alter event_uid = eventID, target_id = json_extract_scalar(requestParameters, "$.guardrailIdentifier")
+    AI-008:
+      matches: {feed: bedrock_cloudtrail, operation: DeleteModelInvocationLoggingConfiguration, outcome: accepted}
+      sentinel: |
+        | where EventName == "DeleteModelInvocationLoggingConfiguration" and isempty(ErrorCode) and isempty(ErrorMessage)
+        | extend event_uid = AwsEventId
+      xsiam: |
+        | filter eventName = "DeleteModelInvocationLoggingConfiguration" and (errorCode = null or errorCode = "") and (errorMessage = null or errorMessage = "")
+        | alter event_uid = eventID
+    AI-013:
+      matches: {feed: bedrock_cloudtrail, operation: InvokeModel, outcome: access_denied}
+      sentinel: |
+        | where EventName == "InvokeModel" and ErrorCode in ("AccessDenied", "AccessDeniedException")
+        | extend actor_id = coalesce(SessionIssuerArn, UserIdentityArn), target_id = tostring(parse_json(RequestParameters).modelId)
+      xsiam: |
+        | filter eventName = "InvokeModel" and errorCode in ("AccessDenied", "AccessDeniedException")
+        | alter actor_id = coalesce(json_extract_scalar(userIdentity, "$.sessionContext.sessionIssuer.arn"), json_extract_scalar(userIdentity, "$.arn")), target_id = json_extract_scalar(requestParameters, "$.modelId")
+copilot:
+  sentinel:
+    source: CopilotActivity
+    note: Requires resource-level file telemetry. Review the file type list, identity stability and nested fields. Resource ID must be unique within the organization.
+    common: |
+      | where RecordType == "CopilotInteraction"
+      | mv-expand resource = LLMEventData.AccessedResources
+      | where tostring(resource.Type) in~ ("file", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "pdf", "txt", "csv", "md", "rtf")
+      | extend tenant_id = OrganizationId, actor_id = ActorUserId, target_id = coalesce(tostring(resource.listItemUniqueId), tostring(resource.ListItemUniqueId), tostring(resource.ID))
+  rules:
+    AI-011:
+      matches: {feed: copilot_activity, operation: resource_access, verdict: xpia_flagged}
+      sentinel: |
+        | where tobool(resource.XPIADetected) == true
+    AI-019:
+      matches: {feed: copilot_activity, operation: resource_access, verdict: sensitivity_labelled, outcome: success}
+      sentinel: |
+        | where tostring(resource.Action) =~ "read" and tostring(resource.Status) =~ "success"
+        | where isnotempty(tostring(resource.SensitivityLabelId))
+openai:
+  sentinel:
+    source: OpenAIAuditLogs_CL
+    note: Use only if each ConnectorName maps to exactly one OpenAI organization. Confirm the actor and EventDetails shapes in your connector version.
+    common: |
+      | where isnotempty(ConnectorName) and isnotnull(EffectiveAt)
+      | extend tenant_id = ConnectorName
+  xsiam:
+    source: openai_admin_audit_raw
+    note: Conditional scope. Verify _collector_name is populated and unique per OpenAI organization. Otherwise use the mapped query with an authoritative tenant ID.
+    common: |
+      | filter _collector_name != null and _collector_name != ""
+      | alter tenant_id = _collector_name
+  rules:
+    AI-005:
+      matches: {feed: openai_audit, operation: api_key.created}
+      sentinel: |
+        | where EventType == "api_key.created"
+        | extend actor_id = coalesce(tostring(ActorSession.user.id), tostring(ActorApiKey.user.id), tostring(ActorApiKey.service_account.id))
+        | extend target_id = coalesce(tostring(EventDetails["api_key.created"].id), tostring(EventDetails.id))
+      xsiam: |
+        | filter type = "api_key.created"
+        | alter actor_id = coalesce(json_extract_scalar(actor, "$.session.user.id"), json_extract_scalar(actor, "$.api_key.user.id"), json_extract_scalar(actor, "$.api_key.service_account.id")), target_id = json_extract_scalar(api_key_created, "$.id")
+    AI-006:
+      matches: {feed: openai_audit, operation: scim.disabled}
+      sentinel: |
+        | where EventType == "scim.disabled"
+        | extend event_uid = Id
+      xsiam: |
+        | filter type = "scim.disabled"
+        | alter event_uid = id
+    AI-041:
+      matches: {feed: openai_audit, operation: service_account.created}
+      sentinel: |
+        | where EventType == "service_account.created"
+        | extend actor_id = coalesce(tostring(ActorSession.user.id), tostring(ActorApiKey.user.id), tostring(ActorApiKey.service_account.id))
+        | extend target_id = coalesce(tostring(EventDetails["service_account.created"].id), tostring(EventDetails.id))
+      xsiam: |
+        | filter type = "service_account.created"
+        | alter actor_id = coalesce(json_extract_scalar(actor, "$.session.user.id"), json_extract_scalar(actor, "$.api_key.user.id"), json_extract_scalar(actor, "$.api_key.service_account.id")), target_id = json_extract_scalar(service_account_created, "$.id")
+    AI-042:
+      matches: {feed: openai_audit, operation: login.failed}
+      sentinel: |
+        | where EventType == "login.failed"
+        | extend actor_id = tostring(ActorSession.user.id), event_uid = Id
+      xsiam: |
+        | filter type = "login.failed"
+        | alter actor_id = json_extract_scalar(actor, "$.session.user.id"), event_uid = id
+claude:
+  sentinel:
+    source: BV_ClaudeCompliance_ComplianceActivities_CL
+    note: Requires the BlueVoyant Claude Compliance connector. Confirm activity types, role values and identity fields. Role changes use an organization-scoped pseudonym for the affected member.
+    common: |
+      | extend tenant_id = organization_id
+  rules:
+    AI-012:
+      matches: {feed: anthropic_audit, operation: claude_artifact_sharing_updated, outcome: anyone_with_link}
+      sentinel: |
+        | where type_CF == "claude_artifact_sharing_updated"
+        | mv-expand recipient = audience
+        | where tostring(recipient.type) == "anyone_with_link"
+        | extend actor_id = coalesce(tostring(actor.user_id), tostring(actor.service_account_id)), target_id = claude_artifact_id, event_uid = id_CF
+    AI-015:
+      matches: {feed: anthropic_audit, operation: claude_user_role_updated, previous_state: nonprivileged, outcome: privileged}
+      sentinel: |
+        | where type_CF == "claude_user_role_updated"
+        | where previous_role in~ ("user", "member") and current_role in~ ("admin", "owner", "membership_admin")
+        | where isnotempty(user_email)
+        | extend target_id = hash_sha256(strcat(organization_id, ":", tolower(user_email))), event_uid = id_CF
+    AI-044:
+      matches: {feed: anthropic_audit, operation: admin_api_key_created, outcome: success}
+      sentinel: |
+        | where type_CF == "admin_api_key_created"
+        | extend actor_id = coalesce(tostring(actor.user_id), tostring(actor.service_account_id)), target_id = admin_api_key_id

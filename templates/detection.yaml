@@ -1,0 +1,38 @@
+# Run tools/new_rule.py to assign a permanent ID, UUID, author and dates.
+# Replace example values and review the companion fixture before publishing.
+id: EXAMPLE-001
+uuid: 00000000-0000-4000-8000-000000000001
+schema_version: "1.0.0"
+title: Repeated authorization denials in one application
+category: Agents and MCP
+# Use the most specific reviewed IDs. Remove unmapped_reason when mapping.
+techniques: []
+unmapped_reason: A policy rejection alone cannot demonstrate execution of a tool.
+version: 1
+author: Example Author
+created: "2026-12-23"
+modified: "2026-12-23"
+license: MIT
+status: experimental
+severity: medium
+source: Example authorization audit
+description: Three distinct denied operations for one user and application occurred within fifteen minutes.
+# Choose 5, 10, 15, 20, 30 or 60. The build derives cron and platform periods.
+run_every_minutes: 10
+logic:
+  window_minutes: 15
+  where:
+    feed: example_feed
+    operation: authorize
+    outcome: denied
+  group_by: [tenant_id, actor_id, app_id]
+  distinct_by: request_id
+  threshold: 3
+triage:
+  - Validate the effective authorization policy for the actor and application.
+  - Review subsequent successful actions under the same identity.
+false_positives:
+  - A client may retry a denied request using a different request ID.
+tuning: Group requests by stable logical ID and baseline expected retry behavior.
+reference: https://example.org/replace-with-source-documentation
+# Stop here. The build generates MITRE, schedules, alert details and searches.
