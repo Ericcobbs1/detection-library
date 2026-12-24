@@ -1,0 +1,112 @@
+{
+  "sentinel": {
+    "AWSCloudTrail": {
+      "reference": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/awscloudtrail",
+      "fields": {
+        "TimeGenerated": "datetime",
+        "AwsEventId": "string",
+        "EventSource": "string",
+        "EventName": "string",
+        "ErrorCode": "string",
+        "ErrorMessage": "string",
+        "RecipientAccountId": "string",
+        "AWSRegion": "string",
+        "RequestParameters": "string",
+        "UserIdentityArn": "string",
+        "SessionIssuerArn": "string"
+      }
+    },
+    "CopilotActivity": {
+      "reference": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/copilotactivity",
+      "fields": {
+        "TimeGenerated": "datetime",
+        "ActorUserId": "string",
+        "OrganizationId": "string",
+        "LLMEventData": "dynamic",
+        "RecordType": "string"
+      }
+    },
+    "OpenAIAuditLogs_CL": {
+      "reference": "https://github.com/Azure/Azure-Sentinel/blob/1197ac863c4817cbce8a0ba34d2fbe64cfcc0638/Solutions/OpenAI/Data%20Connectors/OpenAI_CCP/OpenAIAuditLogs_Table.json",
+      "fields": {
+        "TimeGenerated": "datetime",
+        "Id": "string",
+        "EventType": "string",
+        "EffectiveAt": "datetime",
+        "ActorApiKey": "dynamic",
+        "ActorSession": "dynamic",
+        "EventDetails": "dynamic",
+        "ConnectorName": "string"
+      }
+    },
+    "BV_ClaudeCompliance_ComplianceActivities_CL": {
+      "reference": "https://github.com/Azure/Azure-Sentinel/blob/1197ac863c4817cbce8a0ba34d2fbe64cfcc0638/Solutions/BlueVoyant%20Anthropic%20ClaudeCompliance/Data%20Connectors/BlueVoyantAnthropicClaudeCompliance_CCF/BlueVoyantAnthropicClaudeCompliance_Table.json",
+      "fields": {
+        "TimeGenerated": "datetime",
+        "id_CF": "string",
+        "type_CF": "string",
+        "organization_id": "string",
+        "actor": "dynamic",
+        "claude_artifact_id": "string",
+        "admin_api_key_id": "string",
+        "user_email": "string",
+        "current_role": "string",
+        "previous_role": "string",
+        "audience": "dynamic"
+      }
+    }
+  },
+  "xsiam": {
+    "amazon_aws_raw": {
+      "reference": "https://github.com/demisto/content/blob/390f23164a81ea1b0042f2ad7465a82001e4576f/Packs/AWS-CloudTrail/ModelingRules/AWSCloudTrail/AWSCloudTrail_schema.json",
+      "fields": [
+        "_time",
+        "_log_type",
+        "eventSource",
+        "eventName",
+        "eventID",
+        "errorCode",
+        "errorMessage",
+        "recipientAccountId",
+        "awsRegion",
+        "requestParameters",
+        "userIdentity"
+      ],
+      "modeling_reference": "https://github.com/demisto/content/blob/390f23164a81ea1b0042f2ad7465a82001e4576f/Packs/AWS-CloudTrail/ModelingRules/AWSCloudTrail/AWSCloudTrail.xif"
+    },
+    "openai_admin_audit_raw": {
+      "reference": "https://github.com/demisto/content/blob/390f23164a81ea1b0042f2ad7465a82001e4576f/Packs/OpenAI/ModelingRules/OpenAIModelingRules/OpenAIModelingRules_schema.json",
+      "fields": [
+        "_time",
+        "type",
+        "actor",
+        "id",
+        "api_key_created",
+        "service_account_created"
+      ],
+      "conditional": [
+        "_collector_name"
+      ],
+      "modeling_reference": "https://github.com/demisto/content/blob/390f23164a81ea1b0042f2ad7465a82001e4576f/Packs/OpenAI/ModelingRules/OpenAIModelingRules/OpenAIModelingRules.xif"
+    }
+  },
+  "normalized": {
+    "fields": [
+      "feed",
+      "operation",
+      "verdict",
+      "outcome",
+      "previous_state",
+      "tenant_id",
+      "actor_id",
+      "app_id",
+      "target_id",
+      "event_uid",
+      "request_id",
+      "policy_id",
+      "region_id",
+      "device_id",
+      "session_id"
+    ]
+  }
+}

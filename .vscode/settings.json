@@ -1,0 +1,9 @@
+{
+  "yaml.schemas": {
+    "./schema.json": ["detections/**/*.yaml", "templates/detection.yaml", "templates/aws-detection.yaml", "drafts/AI-???.yaml", "drafts/AWS-???.yaml"]
+  },
+  "files.exclude": {
+    "**/__pycache__": true,
+    ".venv": true
+  }
+}

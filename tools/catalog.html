@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>Detection Library · AI and AWS security</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#152e43;font:15px/1.5 system-ui,sans-serif}header{background:#10283d;color:white;border-top:4px solid #40d5bd}
+.bar,main{max-width:1340px;padding:20px 3vw;margin:auto}.bar,.row,nav,.filters{display:flex;align-items:center;gap:10px}.bar,.row{justify-content:space-between}
+.brand{display:flex;align-items:center;gap:13px;font-weight:700;font-size:20px;letter-spacing:-.5px}
+.small,#stats{font-size:13px;color:#516779}#stats{color:#bcdded}
+main{display:grid;grid-template-columns:310px minmax(0,1fr);gap:24px;align-items:start}
+aside,article{background:white;border:1px solid #d9e2ec;border-radius:14px;overflow:hidden}article{padding:clamp(16px,2.4vw,34px)}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid #cad6e1;padding:9px 12px;border-radius:7px;cursor:pointer}input{width:100%;min-width:0;cursor:text}button:hover,button[aria-pressed=true]{background:#def6f1;color:#075f58}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #e2962a;outline-offset:-3px}
+.filters{padding:14px;gap:7px;font-size:14px}select{max-width:105px}#list{max-height:max(400px,calc(100vh - 200px));overflow-y:auto}#list button{display:block;width:100%;text-align:left;padding:13px 17px;border:0;border-top:1px solid #e1e9ef;border-radius:0;font-size:14px;font-weight:600;line-height:1.34}
+#list button[aria-pressed=true]{box-shadow:inset 4px 0 #038273}#list .row{font:12px ui-monospace,monospace;margin-bottom:5px;color:#506679}
+.critical{color:#9e113e;font-weight:bold}.high{color:#ab3938}.medium{color:#855301}#id{font:bold 14px ui-monospace,monospace;color:#006f65}#status{font-size:13px;padding:3px 10px;background:#f2f4f7;border-radius:6px}
+h1{font-size:clamp(24px,2.5vw,32px);line-height:1.17;letter-spacing:-.9px;margin:14px 0 8px}h2{font-size:16px;margin:20px 0 5px}p{margin:12px 0;color:#385164}
+a{color:#006a65}nav{flex-wrap:wrap;gap:5px;margin-top:24px}nav button{font-size:13px;font-weight:600;padding:8px 9px}nav button[aria-pressed=true]{background:#0c6663;color:white;border-color:#0c6663}
+#copy{margin-left:auto;border-color:transparent;color:#09685f}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#10283d;color:#dcf5ff;padding:18px;border-radius:9px;font:13px/1.7 ui-monospace,monospace;max-height:430px;overflow:auto;margin:10px 0}
+ol{padding-left:20px;margin:5px 0}li{margin-bottom:4px}.note{padding:10px 14px;border-left:3px solid #1c9b91;background:#eff9f7;font-size:13px}#empty{padding:20px}#meta{color:#4a6477;font-size:14px}
+@media(max-width:850px){main{grid-template-columns:1fr;gap:14px}#list{overflow:auto;max-height:190px}.bar{flex-wrap:wrap}#copy{margin:0}.brand{font-size:18px}nav button{padding:7px}article{min-width:0}}
+.coverage{max-width:1340px;margin:16px auto 0;padding:0 3vw}
+details{background:white;border:1px solid #d9e2ec;border-radius:12px;padding:12px 17px}
+summary{font-weight:650;cursor:pointer;color:#165562}
+#heat{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:7px}
+#heat button{text-align:left;font-size:12px;line-height:1.35;color:#103e42}
+#heat strong{display:block;font-size:14px;margin-bottom:4px}#heat button:hover{outline:2px solid #006a64}
+#category{display:block;max-width:none;width:calc(100% - 28px);margin:0 14px 14px;font-size:14px}
+#badges,#mapping{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:12px}
+#badges span{padding:3px 8px;background:#edf2f8;border-radius:5px}
+#badges .ran{background:#d7f4eb;color:#0c5546}
+#mapping:empty{display:none}#mapping a{overflow-wrap:anywhere}
+@media(max-width:850px){#list{max-height:148px}.coverage{font-size:13px}details{padding:10px}}
+#dataSource{max-width:100%;font-size:13px;margin-bottom:4px}
+#fieldGuide{overflow-wrap:anywhere;font-size:13px;margin:10px 0}
+#fieldGuide a{display:inline-block;margin-top:6px}
+#fieldGuide[hidden]{display:none}
+#variant{display:block;width:100%;max-width:100%;margin-top:7px}
+#list{max-height:max(380px,calc(100vh - 305px))}
+@media(max-width:850px){#list{max-height:148px}}
+#ruleSettings{margin-top:14px;font-size:13px;overflow-wrap:anywhere;background:#f7fafb}
+#ruleSettings p{margin:8px 0 0}#ruleSettings code{font-size:13px;color:#005851}
+</style>
+<header><div class="bar"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#5ce1c4" stroke-width="2.4" aria-hidden="true"><path d="M3 12V4h8m10 0h8v8m0 8v8h-8m-10 0H3v-8M7 17h5l3-7 4 13 2-6h4"/></svg>Detection Library</div><span id="stats"></span></div></header>
+<section class="coverage"><details id="coverage">
+<summary id="summary">Technique coverage</summary>
+<p class="small">Select a technique to filter the library. Darker cells indicate more related rules. Counts describe potential signals. Verify intent and coverage independently.</p>
+<div id="heat"></div>
+</details></section>
+<main><aside><div class="filters">
+<input id="search" aria-label="Search rules" type="search" placeholder="Search detections">
+<select id="severity" aria-label="Severity"><option value="">All levels</option></select></div>
+<select id="category" aria-label="Category"><option value="">All categories</option></select>
+<div style="padding:0 14px 8px"><select id="dataSource" aria-label="Connector availability" style="width:100%">
+<option value="">All data sources</option>
+<option value="xsiam">XSIAM connector query</option>
+<option value="sentinel">Sentinel connector query</option>
+</select></div>
+<div id="list" aria-label="Rules"></div></aside>
+<article id="detail">
+<div class="row"><span id="id"></span><span id="status"></span></div>
+<h1 id="title"></h1>
+<div id="meta"></div>
+<div id="badges"></div><p id="description"></p><div id="mapping"></div>
+<details id="ruleSettings">
+<summary id="runSummary"></summary>
+<p id="attribution"></p><p id="tactics"></p>
+<p>Splunk cron · <code id="cron"></code></p>
+<p id="sentinelTiming"></p><p id="cortexTiming"></p>
+<p id="alertKeys"></p>
+</details>
+<nav aria-label="Query format"><button data-lang="splunk">Splunk SPL</button><button data-lang="xsiam">XSIAM XQL</button><button data-lang="sentinel">Sentinel KQL</button><button data-lang="yaml">YAML</button><button data-lang="replay">Splunk demo</button><button id="copy" aria-live="polite">Copy</button></nav>
+<div id="fieldGuide" hidden>
+<label id="variantLabel">Query source<select id="variant"></select></label>
+<p class="note" id="scope"></p><a id="schemaRef" rel="noreferrer" target="_blank">View source schema ↗</a>
+</div>
+<pre id="query" tabindex="0"></pre>
+<p class="note" id="note"></p>
+<h2>Investigate</h2><ol id="steps"></ol>
+<h2>False positives and tuning</h2><p id="noise"></p>
+<a id="ref" target="_blank" rel="noreferrer">Read source documentation ↗</a>
+</article>
+<div id="empty" hidden>No matching rules. Try another source or severity.</div>
+</main>
+<script>
+const rules = __RULES__;
+const el=id=>document.getElementById(id);
+let active=rules.find(r=>r.id===location.hash.slice(1))||rules[0], lang="splunk";
+const aiSources={splunk:"index=ai_security sourcetype=ai:audit",xsiam:"ai_audit",sentinel:"AiAudit_CL"};
+const tabs=document.querySelectorAll("[data-lang]");
+for(const v of new Set(rules.map(r=>r.severity)))el('severity').add(new Option(v,v));
+for(const c of [...new Set(rules.map(r=>r.category))].sort()){
+  el("category").add(new Option(c+" ("+rules.filter(r=>r.category===c).length+")",c));
+}
+const techniques=new Map();
+for(const r of rules)r.techniques.forEach((t,i)=>techniques.set(t,r.mapping[i]));
+const mapped=rules.filter(r=>r.techniques.length).length;
+el("summary").textContent="MITRE coverage · "+techniques.size+" related techniques · "+mapped+" of "+rules.length+" rules mapped";
+function resetFilters(){
+  el('search').value=el('severity').value=el('category').value=el('dataSource').value='';
+}
+for(const [t,name] of [...techniques].sort().concat([["unmapped","No technique assigned"],["","Show all detections"]])){
+  const count=rules.filter(r=>t==="unmapped"?!r.techniques.length:!t||r.techniques.includes(t)).length;
+  const b=document.createElement("button"), label=document.createElement("strong");
+  label.textContent=(t||"All")+" · "+count;b.append(label,name);
+  b.style.background=t&&t!=="unmapped"?"hsl(168 52% "+Math.max(63,100-count*7)+"%)":"#f1f4f8";
+  b.onclick=()=>{resetFilters();el("search").value=t;refresh();el("coverage").open=false};
+  el("heat").append(b);
+}
+function showQuery(keepSelection=false){
+  const sources=active.id.startsWith("AWS-")?{splunk:"index=aws_security sourcetype=aws:ocsf:api",xsiam:"aws_ocsf_api",sentinel:"AwsOcsfApi_CL"}:aiSources;
+  const adapter=active.connector_queries?.[lang];
+  const reviewed=lang==="sentinel"||lang==="xsiam";
+  el("fieldGuide").hidden=!reviewed;
+  el("variantLabel").hidden=!adapter;
+  if(!keepSelection){
+    const choices=[new Option("Mapped · "+sources[lang],"mapped")];
+    if(adapter)choices.unshift(new Option("Connector · "+adapter.source,"connector"));
+    el("variant").replaceChildren(...choices);
+  }
+  const direct=adapter && el("variant").value==="connector";
+  el("scope").textContent=direct?adapter.note:"Custom source required · "+sources[lang]+". Map "+active.required.join(", ")+" and "+(lang==="sentinel"?"TimeGenerated":"_time")+".";
+  el("schemaRef").hidden=!direct;
+  el("schemaRef").style.display=direct?"inline-block":"none";
+  if(direct)el("schemaRef").href=adapter.reference;
+  el("note").hidden=reviewed;
+  for(const b of tabs)b.setAttribute("aria-pressed",b.dataset.lang===lang);
+  el("copy").textContent="Copy";
+  el("query").textContent=lang==="yaml"?active.yaml:lang==="replay"?active.replay:direct?adapter.query:active.queries[lang];
+  el("query").scrollTop=0;
+  el("note").textContent=lang==="replay"?"Synthetic SPL · Run in Splunk Search. Expect one row with hits = "+(active.logic.threshold??1)+". Uses makeresults and reads no indexes.":lang==="yaml"?"Edit logic in the repository, then rebuild to update all three queries.":"Map "+sources[lang]+" and the normalized fields to your environment before use. See docs/telemetry.md in the repository.";
+}
+function refresh(){
+  const q=el('search').value.trim().toLowerCase(), level=el('severity').value, category=el('category').value;
+  const filter=el("dataSource").value;
+  const matches=rules.filter(r=>(!filter||r.connector_queries?.[filter])&&(!level||r.severity===level)&&(!category||r.category===category)&&
+    (q==="unmapped"?!r.techniques.length:[r.id,r.title,r.description,r.source,r.logic.where.operation,r.logic.preceded_by?.operation,...Object.values(r.connector_queries||{}).map(a=>a.source),...r.techniques,...r.mapping].join(' ').toLowerCase().includes(q)));
+  el("stats").textContent=matches.length+" of "+rules.length+" detections · 3 platforms";
+  el("list").replaceChildren();
+  el("empty").hidden=!!matches.length;
+  el("detail").hidden=!matches.length;
+  if(!matches.length)return;
+  if(!matches.includes(active))active=matches[0];
+  for(const r of matches){
+    const b=document.createElement('button'), row=document.createElement('span'), level=document.createElement('span');
+    b.setAttribute('aria-pressed',r===active);
+    row.className='row';level.className=r.severity;level.textContent=r.severity;
+    row.append(r.id,level);b.append(row,r.title);
+    b.onclick=()=>{active=r;location.hash=r.id;refresh();el('list').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
+    el('list').append(b);
+  }
+  for(const f of ['title','description','status'])el(f).textContent=active[f];
+  el('id').textContent=active.id+"  /  "+active.severity.toUpperCase();
+  const duration=active.logic.baseline?"24 h + "+active.logic.baseline.history_days+" days of history":active.logic.window_minutes===1440?"24 h":active.logic.window_minutes+" min";
+  el("meta").textContent=active.source+" · "+duration;
+  const list=el("list"), selected=list.querySelector('[aria-pressed=true]');
+  const offset=selected.getBoundingClientRect().top-list.getBoundingClientRect().top;
+  if(offset<0||offset+selected.offsetHeight>list.clientHeight)list.scrollTop+=offset;
+  const badges=active.checked?["SPL · lab replay passed","KQL · schema checked","XQL · field names checked"]:["Pending validation"];
+  el('badges').replaceChildren(...badges.map((v,i)=>{const span=document.createElement('span');span.textContent=v;if(!i&&active.checked)span.className="ran";return span}));
+  el("mapping").replaceChildren(...active.techniques.map((t,i)=>{
+    const a=document.createElement("a");
+    a.textContent=t+" · "+active.mapping[i];a.rel="noreferrer";a.target="_blank";
+    a.href=t.startsWith("AML.")?"https://atlas.mitre.org/techniques/"+t:"https://attack.mitre.org/techniques/"+t.replace(".","/")+"/";
+    return a;
+  }));
+  const schedule=active.schedule;
+  el("runSummary").textContent="Schedule disabled · Every "+active.run_every_minutes+" min · "+schedule.timezone;
+  el("attribution").textContent=active.author+" · Revision "+active.version+" · Updated "+active.modified;
+  const tactics=[...active.mitre.attack,...active.mitre.atlas].flatMap(m=>m.tactics.map(t=>t.id+" "+t.name));
+  el("tactics").textContent=tactics.length?"Related tactics · "+[...new Set(tactics)].join(", "):"Unmapped · "+active.unmapped_reason;
+  el("cron").textContent=schedule.splunk.cron_schedule+" · "+schedule.splunk["dispatch.earliest_time"]+" to now";
+  el("sentinelTiming").textContent="Sentinel · Every "+schedule.sentinel.queryFrequency+" · Lookback "+schedule.sentinel.queryPeriod;
+  el("cortexTiming").textContent="XSIAM · "+(schedule.xsiam.reason||schedule.xsiam.crontab+" · Window "+schedule.xsiam.search_window);
+  el("alertKeys").textContent="Alert on matching groups · "+active.alert.group_by.join(", ");
+  el('steps').replaceChildren(...active.triage.map(s=>{let li=document.createElement('li');li.textContent=s;return li}));
+  el('noise').textContent=[...active.false_positives,active.tuning].join(' ');
+  el('ref').href=active.reference;
+  showQuery();
+}
+el('variant').onchange=()=>showQuery(true);
+el('dataSource').onchange=()=>{if(el('dataSource').value)lang=el('dataSource').value;refresh()};
+el('search').oninput=el('category').onchange=el('severity').onchange=refresh;
+window.onhashchange=()=>{const r=rules.find(r=>r.id===location.hash.slice(1));if(r&&r!==active){active=r;resetFilters();refresh()}};
+for(const b of tabs)b.onclick=()=>{lang=b.dataset.lang;showQuery()};
+el('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(el('query').textContent);el('copy').textContent='Copied'}
+  catch{const range=document.createRange();range.selectNodeContents(el('query'));const s=window.getSelection();s.removeAllRanges();s.addRange(range);el('copy').textContent="Selected · use Copy"}
+};
+refresh();
+</script>
+</html>

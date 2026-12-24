@@ -1,0 +1,147 @@
+{
+  "T1098.001": {
+    "technique_name": "Account Manipulation",
+    "subtechnique_name": "Additional Cloud Credentials",
+    "tactics": {
+      "TA0003": "Persistence",
+      "TA0004": "Privilege Escalation"
+    }
+  },
+  "T1098.003": {
+    "technique_name": "Account Manipulation",
+    "subtechnique_name": "Additional Cloud Roles",
+    "tactics": {
+      "TA0003": "Persistence",
+      "TA0004": "Privilege Escalation"
+    }
+  },
+  "T1136.003": {
+    "technique_name": "Create Account",
+    "subtechnique_name": "Cloud Account",
+    "tactics": {
+      "TA0003": "Persistence"
+    }
+  },
+  "T1110": {
+    "technique_name": "Brute Force",
+    "subtechnique_name": null,
+    "tactics": {
+      "TA0006": "Credential Access"
+    }
+  },
+  "AML.T0051.000": {
+    "technique_name": "LLM Prompt Injection",
+    "subtechnique_name": "Direct",
+    "tactics": {
+      "AML.TA0005": "Execution"
+    }
+  },
+  "AML.T0051.001": {
+    "technique_name": "LLM Prompt Injection",
+    "subtechnique_name": "Indirect",
+    "tactics": {
+      "AML.TA0005": "Execution"
+    }
+  },
+  "AML.T0053": {
+    "technique_name": "AI Agent Tool Invocation",
+    "subtechnique_name": null,
+    "tactics": {
+      "AML.TA0005": "Execution",
+      "AML.TA0012": "Privilege Escalation",
+      "AML.TA0015": "Lateral Movement"
+    }
+  },
+  "AML.T0036": {
+    "technique_name": "Data from Information Repositories",
+    "subtechnique_name": null,
+    "tactics": {
+      "AML.TA0009": "Collection"
+    }
+  },
+  "AML.T0154": {
+    "technique_name": "Tamper with AI Agent Monitoring",
+    "subtechnique_name": null,
+    "tactics": {
+      "AML.TA0016": "Defense Impairment"
+    }
+  },
+  "AML.T0086": {
+    "technique_name": "Exfiltration via AI Agent Tool Invocation",
+    "subtechnique_name": null,
+    "tactics": {
+      "AML.TA0010": "Exfiltration"
+    }
+  },
+  "AML.T0085.000": {
+    "technique_name": "Data from AI Services",
+    "subtechnique_name": "RAG Databases",
+    "tactics": {
+      "AML.TA0009": "Collection"
+    }
+  },
+  "AML.T0085": {
+    "technique_name": "Data from AI Services",
+    "subtechnique_name": null,
+    "tactics": {
+      "AML.TA0009": "Collection"
+    }
+  },
+  "AML.T0034.001": {
+    "technique_name": "Cost Harvesting",
+    "subtechnique_name": "Resource-Intensive Queries",
+    "tactics": {
+      "AML.TA0011": "Impact"
+    }
+  },
+  "AML.T0034.000": {
+    "technique_name": "Cost Harvesting",
+    "subtechnique_name": "Excessive Queries",
+    "tactics": {
+      "AML.TA0011": "Impact"
+    }
+  },
+  "AML.T0034.002": {
+    "technique_name": "Cost Harvesting",
+    "subtechnique_name": "Agentic Resource Consumption",
+    "tactics": {
+      "AML.TA0011": "Impact"
+    }
+  },
+  "AML.T0018": {
+    "technique_name": "Manipulate AI Model Artifact",
+    "subtechnique_name": null,
+    "tactics": {
+      "AML.TA0001": "AI Attack Adaptation",
+      "AML.TA0006": "Persistence"
+    }
+  },
+  "AML.T0109": {
+    "technique_name": "AI Supply Chain Rug Pull",
+    "subtechnique_name": null,
+    "tactics": {
+      "AML.TA0007": "Stealth"
+    }
+  },
+  "T1490": {
+    "technique_name": "Inhibit System Recovery",
+    "subtechnique_name": null,
+    "tactics": {
+      "TA0040": "Impact"
+    }
+  },
+  "T1685": {
+    "technique_name": "Disable or Modify Tools",
+    "subtechnique_name": null,
+    "tactics": {
+      "TA0112": "Defense Impairment"
+    }
+  },
+  "T1685.002": {
+    "technique_name": "Disable or Modify Tools",
+    "subtechnique_name": "Disable or Modify Cloud Log",
+    "tactics": {
+      "TA0112": "Defense Impairment"
+    }
+  }
+}

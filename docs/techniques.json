@@ -1,0 +1,22 @@
+{
+  "T1098.001": "Additional Cloud Credentials",
+  "T1098.003": "Additional Cloud Roles",
+  "T1136.003": "Cloud Account",
+  "T1110": "Brute Force",
+  "AML.T0051.000": "LLM Prompt Injection · Direct",
+  "AML.T0051.001": "LLM Prompt Injection · Indirect",
+  "AML.T0053": "AI Agent Tool Invocation",
+  "AML.T0036": "Data from Information Repositories",
+  "AML.T0154": "Tamper with AI Agent Monitoring",
+  "AML.T0086": "Exfiltration via AI Agent Tool Invocation",
+  "AML.T0085.000": "RAG Databases",
+  "AML.T0085": "Data from AI Services",
+  "AML.T0034.001": "Resource-Intensive Queries",
+  "AML.T0034.000": "Excessive Queries",
+  "AML.T0034.002": "Agentic Resource Consumption",
+  "AML.T0018": "Manipulate AI Model Artifact",
+  "AML.T0109": "AI Supply Chain Rug Pull",
+  "T1490": "Inhibit System Recovery",
+  "T1685": "Disable or Modify Tools",
+  "T1685.002": "Disable or Modify Cloud Log"
+}

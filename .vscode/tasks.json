@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Detection Library · Rebuild queries and catalog",
+      "type": "process",
+      "command": "uv",
+      "args": ["run", "--locked", "python", "tools/library.py", "build"],
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Detection Library · Check generated files",
+      "type": "process",
+      "command": "uv",
+      "args": ["run", "--locked", "python", "tools/library.py", "check"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Detection Library · Run offline tests",
+      "dependsOn": "Detection Library · Check generated files",
+      "type": "process",
+      "command": "uv",
+      "args": ["run", "--locked", "python", "-m", "unittest", "discover", "-s", "tests", "-v"],
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "Detection Library · Export queries and diagnostics",
+      "type": "process",
+      "command": "uv",
+      "args": ["run", "--locked", "python", "tools/library.py", "export"],
+      "problemMatcher": []
+    }
+  ]
+}

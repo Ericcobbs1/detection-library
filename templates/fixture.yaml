@@ -1,0 +1,5 @@
+# Replace this block in the draft before adding it to tests/examples.yaml.
+EXAMPLE-001:
+  hits: 3
+  event: {feed: example_feed, operation: authorize, outcome: denied, tenant_id: org-a, actor_id: user-a, app_id: app-a, request_id: request-a}
+  noise: {outcome: allowed}

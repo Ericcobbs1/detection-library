@@ -1,0 +1,292 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Detection Library rule",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "category",
+    "techniques",
+    "version",
+    "status",
+    "severity",
+    "source",
+    "description",
+    "logic",
+    "triage",
+    "false_positives",
+    "tuning",
+    "reference",
+    "schema_version",
+    "uuid",
+    "author",
+    "license",
+    "created",
+    "modified",
+    "run_every_minutes"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Z]{2,10}-[0-9]{3}$"},
+    "title": {"$ref": "#/$defs/text"},
+    "category": {
+      "enum": [
+        "Shadow AI",
+        "Agents and MCP",
+        "Data exposure",
+        "Resource abuse",
+        "Identity and access",
+        "Supply chain",
+        "Prompt safety",
+        "AI governance",
+        "AWS security"
+      ]
+    },
+    "techniques": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^(AML[.])?T[0-9]{4}([.][0-9]{3})?$"}
+    },
+    "version": {"type": "integer", "minimum": 1},
+    "status": {"enum": ["experimental", "validated", "retired"]},
+    "severity": {"enum": ["low", "medium", "high", "critical"]},
+    "source": {"$ref": "#/$defs/text"},
+    "description": {"$ref": "#/$defs/text"},
+    "logic": {
+      "type": "object",
+      "required": ["window_minutes", "where", "group_by"],
+      "oneOf": [
+        {"required": ["distinct_by", "threshold"], "not": {"required": ["preceded_by"]}},
+        {
+          "required": ["preceded_by"],
+          "not": {"anyOf": [{"required": ["threshold"]}, {"required": ["distinct_by"]}, {"required": ["baseline"]}]}
+        }
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "window_minutes": {"type": "integer", "minimum": 1, "maximum": 1440},
+        "threshold": {"type": "integer", "minimum": 1, "maximum": 10000},
+        "where": {"$ref": "#/$defs/conditions"},
+        "preceded_by": {"$ref": "#/$defs/conditions"},
+        "baseline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["history_days", "min_active_days", "multiplier"],
+          "properties": {
+            "history_days": {"type": "integer", "minimum": 1, "maximum": 13},
+            "min_active_days": {"type": "integer", "minimum": 1, "maximum": 13},
+            "multiplier": {"type": "integer", "minimum": 1, "maximum": 100}
+          }
+        },
+        "group_by": {"type": "array", "items": {"$ref": "#/$defs/key"}, "uniqueItems": true, "contains": {"const": "tenant_id"}},
+        "distinct_by": {"$ref": "#/$defs/key"}
+      }
+    },
+    "triage": {"type": "array", "items": {"$ref": "#/$defs/text"}, "minItems": 2},
+    "false_positives": {"type": "array", "items": {"$ref": "#/$defs/text"}, "minItems": 1},
+    "tuning": {"$ref": "#/$defs/text"},
+    "reference": {"type": "string", "pattern": "^https://[^\\s]+$"},
+    "connector_queries": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {"sentinel": {"$ref": "#/$defs/adapter"}, "xsiam": {"$ref": "#/$defs/adapter"}}
+    },
+    "queries": {
+      "type": "object",
+      "required": ["splunk", "xsiam", "sentinel"],
+      "additionalProperties": false,
+      "properties": {"splunk": {"$ref": "#/$defs/text"}, "xsiam": {"$ref": "#/$defs/text"}, "sentinel": {"$ref": "#/$defs/text"}}
+    },
+    "schema_version": {"const": "1.0.0"},
+    "uuid": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"},
+    "author": {"type": "string", "minLength": 2},
+    "license": {"const": "MIT"},
+    "created": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "modified": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "run_every_minutes": {"enum": [5, 10, 15, 20, 30, 60]},
+    "unmapped_reason": {"type": "string", "minLength": 20},
+    "mitre": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "attack", "atlas"],
+      "properties": {
+        "status": {"enum": ["mapped", "unmapped"]},
+        "attack": {"type": "array", "items": {"$ref": "#/$defs/technique"}, "uniqueItems": true},
+        "atlas": {"type": "array", "items": {"$ref": "#/$defs/technique"}, "uniqueItems": true}
+      }
+    },
+    "schedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "timezone", "lookback_minutes", "splunk", "sentinel", "xsiam"],
+      "properties": {
+        "enabled": {"const": false},
+        "timezone": {"const": "UTC"},
+        "lookback_minutes": {"type": "integer", "minimum": 1, "maximum": 20160},
+        "splunk": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cron_schedule", "dispatch.earliest_time", "dispatch.latest_time"],
+          "properties": {
+            "cron_schedule": {"type": "string", "pattern": "^(?:[0-9]|[1-5][0-9])(?:,(?:[0-9]|[1-5][0-9]))* [*] [*] [*] [*]$"},
+            "dispatch.earliest_time": {"type": "string", "pattern": "^-[1-9][0-9]*[md]$"},
+            "dispatch.latest_time": {"const": "now"}
+          }
+        },
+        "sentinel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["queryFrequency", "queryPeriod", "triggerOperator", "triggerThreshold"],
+          "properties": {
+            "queryFrequency": {"type": "string", "pattern": "^P(T[1-9][0-9]*[MH]|[1-9][0-9]*D)$"},
+            "queryPeriod": {"type": "string", "pattern": "^P(T[1-9][0-9]*[MH]|[1-9][0-9]*D)$"},
+            "triggerOperator": {"const": "GreaterThan"},
+            "triggerThreshold": {"const": 0}
+          }
+        },
+        "xsiam": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["execution_mode", "crontab", "search_window"],
+              "properties": {
+                "execution_mode": {"const": "SCHEDULED"},
+                "crontab": {"type": "string", "pattern": "^(?:[0-9]|[1-5][0-9])(?:,(?:[0-9]|[1-5][0-9]))* [*] [*] [*] [*]$"},
+                "search_window": {"type": "string", "pattern": "^[1-9][0-9]* minutes$"}
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["execution_mode", "reason"],
+              "properties": {"execution_mode": {"const": "REVIEW_REQUIRED"}, "reason": {"$ref": "#/$defs/text"}}
+            }
+          ]
+        }
+      }
+    },
+    "alert": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["condition", "group_by", "suppression_enabled"],
+      "properties": {
+        "condition": {"const": "result_rows > 0"},
+        "group_by": {"type": "array", "items": {"$ref": "#/$defs/key"}, "uniqueItems": true},
+        "suppression_enabled": {"const": false}
+      }
+    },
+    "requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["detection_type", "fields", "timestamp"],
+      "properties": {
+        "detection_type": {"enum": ["baseline", "distinct_count", "ordered_pair"]},
+        "fields": {"type": "array", "items": {"type": "string", "pattern": "^[a-z_]+$"}, "uniqueItems": true},
+        "timestamp": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["splunk", "sentinel", "xsiam"],
+          "properties": {"splunk": {"const": "_time"}, "sentinel": {"const": "TimeGenerated"}, "xsiam": {"const": "_time"}}
+        }
+      }
+    },
+    "testing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fixture", "case_id", "expected_rows", "expected_hits"],
+      "properties": {
+        "fixture": {"const": "tests/examples.yaml"},
+        "case_id": {"type": "string", "pattern": "^[A-Z]{2,10}-[0-9]{3}$"},
+        "expected_rows": {"const": 1},
+        "expected_hits": {"type": "integer", "minimum": 1}
+      }
+    }
+  },
+  "$defs": {
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "note", "reference", "query"],
+      "properties": {
+        "source": {"$ref": "#/$defs/text"},
+        "note": {"$ref": "#/$defs/text"},
+        "reference": {"type": "string", "pattern": "^https://"},
+        "query": {"$ref": "#/$defs/text"}
+      }
+    },
+    "conditions": {
+      "type": "object",
+      "required": ["feed", "operation"],
+      "propertyNames": {"enum": ["feed", "operation", "verdict", "outcome", "previous_state"]},
+      "additionalProperties": {"type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,99}$"}
+    },
+    "key": {
+      "enum": [
+        "device_id",
+        "session_id",
+        "tenant_id",
+        "actor_id",
+        "app_id",
+        "policy_id",
+        "region_id",
+        "request_id",
+        "target_id",
+        "event_uid"
+      ]
+    },
+    "text": {"type": "string", "minLength": 5},
+    "tactic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "url"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^(AML[.])?TA[0-9]{4}$"},
+        "name": {"$ref": "#/$defs/text"},
+        "url": {"type": "string", "pattern": "^https://"}
+      }
+    },
+    "technique": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["framework", "technique_id", "technique_name", "technique_url", "tactics"],
+      "properties": {
+        "framework": {"enum": ["MITRE ATLAS", "MITRE ATT&CK Enterprise"]},
+        "technique_id": {"type": "string", "pattern": "^(AML[.])?T[0-9]{4}$"},
+        "technique_name": {"$ref": "#/$defs/text"},
+        "technique_url": {"type": "string", "pattern": "^https://"},
+        "subtechnique_id": {"type": "string", "pattern": "^(AML[.])?T[0-9]{4}[.][0-9]{3}$"},
+        "subtechnique_name": {"$ref": "#/$defs/text"},
+        "subtechnique_url": {"type": "string", "pattern": "^https://"},
+        "tactics": {"type": "array", "items": {"$ref": "#/$defs/tactic"}, "uniqueItems": true, "minItems": 1}
+      },
+      "dependentRequired": {
+        "subtechnique_id": ["subtechnique_name", "subtechnique_url"],
+        "subtechnique_name": ["subtechnique_id", "subtechnique_url"],
+        "subtechnique_url": ["subtechnique_id", "subtechnique_name"]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"techniques": {"maxItems": 0}}},
+      "then": {"required": ["unmapped_reason"]},
+      "else": {"not": {"required": ["unmapped_reason"]}}
+    },
+    {
+      "if": {
+        "anyOf": [
+          {"required": ["queries"]},
+          {"required": ["connector_queries"]},
+          {"required": ["schedule"]},
+          {"required": ["mitre"]},
+          {"required": ["alert"]},
+          {"required": ["requirements"]},
+          {"required": ["testing"]}
+        ]
+      },
+      "then": {"required": ["queries", "schedule", "mitre", "alert", "requirements", "testing"]}
+    }
+  ]
+}
